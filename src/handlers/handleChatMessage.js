@@ -1568,6 +1568,25 @@ export async function runLlmPipeline({
     .replace(/^\s*\[actions you actually performed[^\]]*\]\s*$/gim, "")
     .trim();
 
+  // Opt-in per bot: a code check on the finished reply against what the tools
+  // actually did this turn (Jacob uses it so a CRM save no tool confirmed is
+  // corrected before Brian reads it). The guarded text is what gets posted AND
+  // remembered, so the next turn does not inherit the false claim.
+  if (typeof config.guardReply === "function" && visibleResponse) {
+    try {
+      const guarded = config.guardReply(visibleResponse, toolTrace);
+      if (typeof guarded === "string" && guarded !== visibleResponse) {
+        // Memory keeps the raw reply (it may still hold an <action> block), so
+        // carry over only what the guard added when it appended.
+        const added = guarded.startsWith(visibleResponse) ? guarded.slice(visibleResponse.length) : `\n\n${guarded}`;
+        responseText = `${responseText}${added}`;
+        visibleResponse = guarded;
+      }
+    } catch (err) {
+      console.error("[handleChatMessage] guardReply hook failed:", err.message);
+    }
+  }
+
   // ---- Persist + post final response ---------------------------------------
   // Persist a text-only marker of the attachments so future turns retain the
   // breadcrumb that a file was present even though the bytes themselves are
