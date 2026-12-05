@@ -19,7 +19,7 @@ async function captureBody(content) {
   try {
     await postToNexus(
       { NEXUS_BASE_URL: "https://nexus.example", TEST_KEY: "k" },
-      "watercooler",
+      "general",
       content,
       { nexusKeyEnvVar: "TEST_KEY", provenance: "scheduled-cron" },
     );

@@ -339,11 +339,8 @@ test("a bot-originated request cannot start another relay (hop limit 1)", async 
   assert.match(res.error, /hop limit 1/);
 });
 
-test("a relay cannot originate from #watercooler", async () => {
-  const res = await relay({ display_name: "Brian Yelm", channel_slug: "watercooler" });
-  assert.equal(res.sent, false);
-  assert.match(res.error, /social channel/);
-  assert.ok(RELAY_EXCLUDED_CHANNELS.includes("watercooler"));
+test("no channel is barred from originating a relay today", () => {
+  assert.deepEqual([...RELAY_EXCLUDED_CHANNELS], []);
 });
 
 test("a relay refuses a target it has no route to", async () => {

@@ -1,8 +1,7 @@
 // =============================================================================
-// test/researchShare.test.js -- pure-helper coverage for the grounded-share lib
+// test/researchShare.test.js -- pure-helper coverage for the URL grounding lib
 //
-// The network path (researchWatercoolerShare) is exercised in prod smoke; these
-// tests pin the anti-hallucination contract: URL collection from real search
+// The helpers are pure; these tests pin the anti-hallucination contract: URL collection from real search
 // result blocks, grounding verification, and strict-JSON parsing.
 // =============================================================================
 

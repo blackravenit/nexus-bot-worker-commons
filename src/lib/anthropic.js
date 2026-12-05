@@ -96,8 +96,8 @@ const RETRY_BACKOFF_MS = [1_000, 5_000, 15_000];
 /**
  * Guarantee the messages array opens with a user turn. The Anthropic Messages
  * API requires messages[0] to have role "user" (a leading assistant turn 400s);
- * consecutive same-role turns are otherwise fine. The watercooler pipeline maps
- * a bot's own in-window posts to assistant turns, so when the oldest message in
+ * consecutive same-role turns are otherwise fine. A pipeline that maps
+ * a bot's own in-window posts to assistant turns hits this: when the oldest message in
  * the fetch window is the bot's own post the array would start with assistant
  * and the call would 400, silently dropping the reply. Prepend a minimal user
  * primer rather than dropping the assistant turn, so the bot still sees (and can
@@ -255,7 +255,7 @@ function applyCacheToTools(tools, env) {
  * Fail-open: unset = today's behavior, so the whole fleet is unaffected.
  *
  * @param {object} env
- * @param {string} [surface] - dashboard tag (chat/attachment/watercooler)
+ * @param {string} [surface] - dashboard tag (chat/attachment)
  * @returns {{ url: string, metadata: object|null }}
  */
 function resolveAnthropicRoute(env, surface) {

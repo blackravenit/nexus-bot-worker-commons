@@ -12,7 +12,7 @@
 // case impossible, each one sufficient on its own:
 //
 //   Gate 1  routing allowlist, who may be spoken to at all
-//   Gate 1b watercooler bar, social chatter may not dispatch work
+//   Gate 1b excluded channels, none today (the list is kept empty, not removed)
 //   Gate 2  authority downgrade, what a bot-originated request may trigger
 //                                     (enforced in handleChatMessage, policy here)
 //   Gate 3  human origin + 1 hop, who may start one, and how far it travels
@@ -65,11 +65,10 @@ export const FLEET_RELAY_ROUTES = Object.freeze({
 // Enforced as a second, independent check inside the handler.
 export const RELAY_FORBIDDEN_TARGETS = Object.freeze(["maxwell", "robert", "flynn"]);
 
-// Gate 1b. #watercooler is personal and social: it has its own ambient pipeline
-// (lib/watercooler.js plus nine per-bot crons) and is hidden from provenance in
-// the UI. Relay must stay out of it in BOTH directions, never a target, and
-// never an origin, or small talk becomes a work-dispatch surface.
-export const RELAY_EXCLUDED_CHANNELS = Object.freeze(["watercooler"]);
+// Gate 1b. Channels a relay may never originate from. Empty today: the only
+// entry was a retired social channel. The gate stays wired so a social
+// channel can be barred again by adding its slug here.
+export const RELAY_EXCLUDED_CHANNELS = Object.freeze([]);
 
 // -----------------------------------------------------------------------------
 // Gate 2, authority downgrade policy
@@ -385,7 +384,7 @@ async function relayHandler({ input, env, ctx, self, nexusOptions }) {
     };
   }
 
-  // ---- Gate 1b: watercooler is not a relay origin ---------------------------
+  // ---- Gate 1b: excluded channels are not a relay origin ------------------
   if (RELAY_EXCLUDED_CHANNELS.includes(String(ctx?.channel_slug || "").toLowerCase())) {
     return {
       sent: false,

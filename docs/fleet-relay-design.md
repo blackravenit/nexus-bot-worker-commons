@@ -66,21 +66,13 @@ only possible two-node relay loop.
 Anything not on this map is refused in code with a message that names the
 human path: "I cannot hand this to Maxwell. Ask him directly in #maxwell-finance."
 
-### Gate 1b: #watercooler is not a relay surface
+### Gate 1b: excluded channels (currently none)
 
-The `watercooler` channel is personal and social. It has its own ambient
-pipeline (`commons/src/lib/watercooler.js`, per-bot `jobs/watercooler*.js`) and
-its own provenance handling (it is in the UI's `PROVENANCE_HIDDEN_CHANNELS`).
-Per Brian (2026-08-09) fleet relay must stay out of it, in both directions:
-
-1. `watercooler` is never a legal relay TARGET. Relays land in the target bot's
-   home channel, never there.
-2. A turn whose `ctx.channel_slug` is `watercooler` may not ORIGINATE a relay.
-   The relay tool is not offered in that channel and refuses if called anyway.
-   Social chatter must not be able to dispatch work.
-
-Without rule 2, forty-two edges plus nine ambient watercooler crons is a fleet
-that assigns itself work while making small talk.
+`RELAY_EXCLUDED_CHANNELS` lists channel slugs a relay may never originate from
+or land in. It held only `watercooler` (a personal, social channel, barred per
+Brian 2026-08-09) until that channel was archived and its pipeline removed.
+The list is now empty but the gate stays wired: add a slug to bar a social
+channel again, so small talk cannot become a work-dispatch surface.
 
 ### Gate 2: authority downgrade (what a bot-originated request may trigger)
 

@@ -18,8 +18,8 @@
 // separator in a package.json script.
 //
 // test/ is excluded: the sanitizer's fixtures must contain real dash
-// characters to prove scrubFleetDashes strips them. lib/sanitize.js,
-// lib/colleagues.js and the two scripts that DETECT dashes use unicode escapes
+// characters to prove scrubFleetDashes strips them. lib/sanitize.js and
+// the two scripts that DETECT dashes use unicode escapes
 // for the same reason this file does.
 import { test } from "node:test";
 import assert from "node:assert/strict";
