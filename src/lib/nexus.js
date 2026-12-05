@@ -55,6 +55,7 @@ async function _getReportFleetError() {
 }
 
 const TIMEOUT_MS = 8000;
+const GONE_STATUS = 410;
 
 /**
  * Resolve the Nexus API key from env using the provided env var name or
@@ -833,6 +834,9 @@ export async function editNexusMessage(env, messageId, body, options = {}) {
     if (!res.ok) {
       const text = await res.text().catch(() => "");
       console.warn(`[nexus] editNexusMessage(${messageId}) -> ${res.status}: ${text}`);
+      // 410 means someone deleted the card: there is nothing to settle and nothing for an
+      // operator to fix, so it is logged above but not raised in #fleet-errors (2026-12-05).
+      if (res.status === GONE_STATUS) return null;
       _getReportFleetError().then(fn => fn(env, {
         bot: deriveBotName(env, options),
         op: "editNexusMessage",
