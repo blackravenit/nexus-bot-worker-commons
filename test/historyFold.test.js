@@ -59,7 +59,7 @@ test("folds once, then serves the cache until the window moves by 10 more rows",
   const first = await buildHistoryFoldBlock(env, { historyKey: "nexus:u", dropped: rows(1, 12) });
   assert.equal(first, "\n\nEarlier in this conversation (summary): They agreed on Tuesday.");
   assert.equal(anthropicCalls.length, 1);
-  assert.equal(anthropicCalls[0].body.model, "claude-haiku-4-5-20251001");
+  assert.equal(anthropicCalls[0].body.model, "claude-haiku-5-5");
   assert.equal(anthropicCalls[0].body.max_tokens, 400);
   assert.ok(db.state.statements.some((s) => s.startsWith("CREATE TABLE")), "table created lazily");
 

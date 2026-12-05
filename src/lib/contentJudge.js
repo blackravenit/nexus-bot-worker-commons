@@ -249,7 +249,7 @@ export function buildRetryFeedback(verdict) {
  * failure always comes back with skipped: false.
  *
  * Model resolution: params.model > env.JUDGE_MODEL > env.CLAUDE_MODEL >
- * claude-sonnet-5. Keep the judge on a Sonnet-class model: a fast model
+ * claude-sonnet-5-5. Keep the judge on a Sonnet-class model: a fast model
  * grading a fast model is how the problem started.
  *
  * @param {object} env - CF env bindings
@@ -271,7 +271,7 @@ export async function judgeContent(env, { surface, rubric, content, context = ""
   }
 
   const passThreshold = resolvePassThreshold(surface, threshold);
-  const judgeModel = model || env.JUDGE_MODEL || env.CLAUDE_MODEL || "claude-sonnet-5";
+  const judgeModel = model || env.JUDGE_MODEL || env.CLAUDE_MODEL || "claude-sonnet-5-5";
   const system = `${rubricText}\n\nYou judge ONLY the submitted content. You never rewrite it.\n\n${judgeOutputContract(passThreshold)}`;
   const user = [
     context ? `CONTEXT:\n${context}\n` : "",

@@ -509,7 +509,7 @@ export async function runLlmPipeline({
   // than the same bot in Nexus, which reads as gibberish next to its own
   // channel persona. Set FLEETVIEW_MODEL only to deliberately trade quality
   // for latency again.
-  const nexusModel = env.CLAUDE_MODEL || "claude-opus-4-7";
+  const nexusModel = env.CLAUDE_MODEL || "claude-opus-5-5";
   const laneDefaultModel = fleetView
     ? (env.FLEETVIEW_MODEL || nexusModel)
     : nexusModel;

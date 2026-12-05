@@ -121,14 +121,21 @@ test("addendum text is the agreed wording", () => {
   assert.ok(SPOKEN_ADDENDUM.includes("on it"));
 });
 
-import { thinkingOffFor } from "../src/lib/anthropic.js";
+import { thinkingOffFor, quietOutputConfigFor } from "../src/lib/anthropic.js";
 import { test as tOff } from "node:test";
 import assertOff from "node:assert/strict";
 
-tOff("thinkingOffFor picks between_tools for the 5.5 models and disabled otherwise", () => {
+tOff("thinkingOffFor gives each model the off switch it accepts", () => {
   assertOff.deepEqual(thinkingOffFor("claude-sonnet-5-5"), { type: "between_tools" });
-  assertOff.deepEqual(thinkingOffFor("claude-haiku-5-5"), { type: "between_tools" });
-  assertOff.deepEqual(thinkingOffFor("claude-opus-5-5"), { type: "between_tools" });
+  assertOff.deepEqual(thinkingOffFor("claude-haiku-5-5"), { type: "disabled" });
+  assertOff.equal(thinkingOffFor("claude-opus-5-5"), undefined);
+  assertOff.equal(thinkingOffFor("claude-fable-5-2"), undefined);
   assertOff.deepEqual(thinkingOffFor("claude-sonnet-5"), { type: "disabled" });
   assertOff.deepEqual(thinkingOffFor("claude-opus-4-7"), { type: "disabled" });
+});
+
+tOff("quietOutputConfigFor lowers effort only where thinking cannot be turned off", () => {
+  assertOff.deepEqual(quietOutputConfigFor("claude-opus-5-5"), { effort: "low" });
+  assertOff.equal(quietOutputConfigFor("claude-sonnet-5-5"), undefined);
+  assertOff.equal(quietOutputConfigFor("claude-haiku-5-5"), undefined);
 });

@@ -123,7 +123,7 @@ export default defineConfig({
         ${prefix}_NEXUS_KEY: "test-shared-secret-0123456789",
         ${prefix}_CALLBACK_SECRET: "test-shared-secret-0123456789",
         ANTHROPIC_API_KEY: "test-anthropic-key",
-        CLAUDE_MODEL: "claude-haiku-4-5-20251001",
+        CLAUDE_MODEL: "claude-haiku-5-5",
       },${stubsLine}
     })),
   ],

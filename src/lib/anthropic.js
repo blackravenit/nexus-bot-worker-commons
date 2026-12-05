@@ -55,7 +55,7 @@
 //
 // Available on env:
 //   env.ANTHROPIC_API_KEY  - required
-//   env.CLAUDE_MODEL       - optional; defaults to claude-opus-4-7
+//   env.CLAUDE_MODEL       - optional; defaults to claude-opus-5-5
 // =============================================================================
 
 import { withRetry, isRetryableAnthropicError } from "./retry.js";
@@ -64,18 +64,38 @@ import { reportUsage } from "./usageReport.js";
 
 const API_URL = "https://api.anthropic.com/v1/messages";
 const ANTHROPIC_VERSION = "2023-06-01";
-const DEFAULT_MODEL = "claude-opus-4-7";
+const DEFAULT_MODEL = "claude-opus-5-5";
 const MAX_TOKENS = 4096;
 
+// Models that cannot turn thinking off at all: any thinking value but adaptive
+// is a 400, so the only lever is a low effort level.
+const ALWAYS_THINKING = /claude-(opus-5-5|fable|mythos)/;
+
 /**
- * The "thinking off" setting a model accepts. Sonnet 5.5 and Haiku 5.5 never
- * think before responding and reject { type: "disabled" } with a 400; their
- * off switch is { type: "between_tools" }. Older paths keep "disabled".
+ * The "thinking off" setting a model accepts, or undefined when it has none.
+ * Sonnet 5.5 rejects { type: "disabled" } and takes { type: "between_tools" },
+ * which no other model accepts. Haiku 5.5 thinks by default but still takes
+ * "disabled" at effort high or below. Opus 5.5, Fable and Mythos reject every
+ * off switch, so the field is omitted and effort is lowered instead.
  * @param {string} model - Anthropic model id
- * @returns {{type: string}} thinking parameter
+ * @returns {{type: string}|undefined} thinking parameter, or undefined to omit it
  */
 export function thinkingOffFor(model) {
-  return /-5-5(?![0-9])/.test(String(model)) ? { type: "between_tools" } : { type: "disabled" };
+  const id = String(model);
+  if (ALWAYS_THINKING.test(id)) return undefined;
+  if (/claude-sonnet-5-5(?![0-9])/.test(id)) return { type: "between_tools" };
+  return { type: "disabled" };
+}
+
+/**
+ * The output_config a thinking-off route needs, or undefined. Only models that
+ * cannot disable thinking get one: effort low keeps their latency and token
+ * spend near what a thinking-off route used to cost.
+ * @param {string} model - Anthropic model id
+ * @returns {{effort: string}|undefined} output_config, or undefined to omit it
+ */
+export function quietOutputConfigFor(model) {
+  return ALWAYS_THINKING.test(String(model)) ? { effort: "low" } : undefined;
 }
 const TIMEOUT_MS = 60000;
 const MAX_TOOL_ITERATIONS = 10;
@@ -381,6 +401,7 @@ export async function callAnthropic(env, systemPrompt, messages, options = {}) {
     // specific job into adaptive by passing options.thinking. No-op on the
     // Haiku/Sonnet-4.6 paths that already ran thinking-off. (2026-07-01 fleet bump.)
     thinking: options.thinking || thinkingOffFor(model),
+    output_config: options.thinking ? undefined : quietOutputConfigFor(model),
     system: buildSystemBlocks(systemPrompt, env),
     messages: applyMessageCache(
       withSessionContext(normalizeLeadingRole(messages), options.sessionContext),
@@ -529,6 +550,7 @@ export async function callAnthropicWithTools(env, systemPrompt, messages, tools,
     // Pin thinking disabled by default (see callAnthropic note). Opt a job into
     // adaptive via options.thinking. No-op on Haiku/Sonnet-4.6 paths. (2026-07-01)
     thinking: options.thinking || thinkingOffFor(model),
+    output_config: options.thinking ? undefined : quietOutputConfigFor(model),
     system: buildSystemBlocks(systemPrompt, env),
     tools: toolsWithCache,
   };

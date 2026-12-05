@@ -16,7 +16,7 @@
 import { callAnthropic } from "./anthropic.js";
 import { startMemorySession, endMemorySession } from "./memoryService.js";
 
-export const DEFAULT_SUMMARY_MODEL = "claude-haiku-4-5-20251001";
+export const DEFAULT_SUMMARY_MODEL = "claude-haiku-5-5";
 const SUMMARY_MAX_TOKENS = 400;
 const ROW_SNIPPET_CHARS = 1200;
 const SUMMARY_KEEP_PER_KEY = 3;
