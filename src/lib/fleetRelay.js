@@ -45,8 +45,6 @@ const OPEN_BOTS = ["wren", "courtney", "dexter", "jacob", "kate", "moxie"];
  * conversation does not happen at all; the same reasoning covers Robert's
  * security writes. Excluding the maxwell/robert pair also removes the only
  * possible two-node relay loop.
- *
- * Flynn is out on both sides. He is a mentor persona in #flynn-lab, not staff.
  */
 export const FLEET_RELAY_ROUTES = Object.freeze({
   maxwell: Object.freeze([...OPEN_BOTS]),
@@ -57,13 +55,12 @@ export const FLEET_RELAY_ROUTES = Object.freeze({
   jacob: Object.freeze(OPEN_BOTS.filter((b) => b !== "jacob")),
   kate: Object.freeze(OPEN_BOTS.filter((b) => b !== "kate")),
   moxie: Object.freeze(OPEN_BOTS.filter((b) => b !== "moxie")),
-  flynn: Object.freeze([]),
 });
 
 // Bots that may never be a relay TARGET, stated separately from the route map
 // so an accidental edit to a single route array cannot quietly re-open them.
 // Enforced as a second, independent check inside the handler.
-export const RELAY_FORBIDDEN_TARGETS = Object.freeze(["maxwell", "robert", "flynn"]);
+export const RELAY_FORBIDDEN_TARGETS = Object.freeze(["maxwell", "robert"]);
 
 // Gate 1b. Channels a relay may never originate from. Empty today: the only
 // entry was a retired social channel. The gate stays wired so a social
@@ -171,18 +168,6 @@ export const RELAY_TOOL_POLICY = Object.freeze({
     "calendar_create_event",
     "calendar_create_teams_meeting",
   ]),
-  // Flynn stays a forbidden relay TARGET for message_bot dispatch (Gate 1 and
-  // RELAY_FORBIDDEN_TARGETS unchanged), but research briefs posted into
-  // #flynn-lab by a bot (Hank driving fleet research, 2026-08-15, Brian's
-  // instruction) still reach him as bot-originated turns, and with zero tools
-  // he can only hallucinate his own searches. Web reads carry no fleet
-  // authority; worst case is burned search spend, bounded by the bot-to-bot
-  // mention budget. Every write and curriculum tool stays denied.
-  flynn: Object.freeze([
-    "read_channel_history",
-    "web_search",
-    "web_fetch",
-  ]),
   // maxwell, robert: no entry, and no inbound edge. Unreachable by Gate 1.
 });
 
@@ -264,7 +249,7 @@ export function buildFleetRelayTools({ selfBot, nexusKeyEnvVar } = {}) {
   const targets = FLEET_RELAY_ROUTES[self] || [];
 
   // A bot with no legal destinations gets no tool at all rather than a tool
-  // that always refuses. Flynn, and any future bot added to the map as [].
+  // that always refuses. Any bot added to the map as [].
   if (!self || targets.length === 0) return { tools: [], handlers: {} };
 
   const nexusOptions = { nexusKeyEnvVar };

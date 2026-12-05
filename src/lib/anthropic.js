@@ -591,8 +591,8 @@ export async function callAnthropicWithTools(env, systemPrompt, messages, tools,
   // stopping on tool_use. Before this branch existed the loop treated
   // pause_turn as a final answer, so any bot with the hosted search tool in
   // its CHAT tool list shipped its own "Let me search..." narration as the
-  // reply and every search result was dropped on the floor (Flynn,
-  // 2026-08-15, #flynn-lab). Mirror the callAnthropic continuation: resend
+  // reply and every search result was dropped on the floor (observed
+  // 2026-08-15). Mirror the callAnthropic continuation: resend
   // the accumulated content so Anthropic resumes the search, bounded so a
   // stuck turn cannot loop.
   let pauseContinuations = 0;

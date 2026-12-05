@@ -37,8 +37,8 @@ test("maxwell and robert send to the six open bots and to nobody else", () => {
   assert.ok(!FLEET_RELAY_ROUTES.robert.includes("maxwell"));
 });
 
-test("NOTHING may relay into maxwell, robert, or flynn", () => {
-  for (const forbidden of ["maxwell", "robert", "flynn"]) {
+test("NOTHING may relay into maxwell, or robert", () => {
+  for (const forbidden of ["maxwell", "robert"]) {
     for (const [from, targets] of Object.entries(FLEET_RELAY_ROUTES)) {
       assert.ok(
         !targets.includes(forbidden),
@@ -50,7 +50,7 @@ test("NOTHING may relay into maxwell, robert, or flynn", () => {
 });
 
 test("the forbidden-target list is a second independent check", () => {
-  assert.deepEqual([...RELAY_FORBIDDEN_TARGETS].sort(), ["flynn", "maxwell", "robert"]);
+  assert.deepEqual([...RELAY_FORBIDDEN_TARGETS].sort(), ["maxwell", "robert"]);
 });
 
 test("no bot may relay to itself", () => {
@@ -66,10 +66,6 @@ test("open bots reach the other five open bots", () => {
   }
 });
 
-test("flynn is out on both sides", () => {
-  assert.deepEqual([...FLEET_RELAY_ROUTES.flynn], []);
-  assert.deepEqual(buildFleetRelayTools({ selfBot: "flynn", nexusKeyEnvVar: "X" }).tools, []);
-});
 
 test("unknown bots get no route and no tool", () => {
   assert.equal(isRelayEdgeAllowed("nobody", "jacob"), false);

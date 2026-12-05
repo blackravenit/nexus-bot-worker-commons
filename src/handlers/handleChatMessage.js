@@ -1117,7 +1117,7 @@ export async function runLlmPipeline({
       const limit = Math.min(Math.max(parseInt(input?.limit) || 10, 1), 50);
       // Per-bot override for the per-message body cap. The 500 default keeps
       // token budgets flat fleet-wide; research bots that get briefed in long
-      // channel messages (Flynn) set HISTORY_BODY_MAX in wrangler vars, capped
+      // channel messages set HISTORY_BODY_MAX in wrangler vars, capped
       // at Nexus's own 8000-char message limit.
       const bodyMax = Math.min(Math.max(parseInt(env?.HISTORY_BODY_MAX) || 500, 100), 8000);
       const msgs = await fetchChannelMessages(env, slug, { ...nexusOptions, limit });

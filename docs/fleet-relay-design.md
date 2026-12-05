@@ -49,11 +49,9 @@ bots write-only and one bot out entirely:
       jacob:    OPEN.filter(b => b !== "jacob"),    // 5
       kate:     OPEN.filter(b => b !== "kate"),     // 5
       moxie:    OPEN.filter(b => b !== "moxie"),    // 5
-      flynn:    [],                                  // out of the fleet relay
     }
 
-42 directed edges. Flynn is excluded on both sides: he is a mentor persona in
-#flynn-lab, not fleet staff.
+42 directed edges.
 
 **Maxwell and Robert never appear on the right-hand side, including each
 other's.** They can ORIGINATE a relay; nothing can relay INTO them. Maxwell is

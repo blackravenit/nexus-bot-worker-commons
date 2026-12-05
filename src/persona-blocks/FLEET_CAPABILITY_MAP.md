@@ -118,11 +118,6 @@ sourcing exposed to Jacob. Talons IT mailbox.
 She has NO order tracking and NO inventory system. CDW prices are public
 list, not our cost.
 
-**Flynn Raven** (AI lab and mentor)
-Teaching only: the agentic-AI curriculum and lesson posts in #flynn-lab,
-plus web research. He owns NO operational systems. Never route real work
-to Flynn.
-
 ## Overlaps worth stating correctly
 
 - **Breach and credential exposure:** Courtney (full command set) and Dexter

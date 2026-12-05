@@ -144,7 +144,6 @@ export {
   getApprovalChannelRegistry,
 } from "./lib/channelRouter.js";
 export { makeShouldRespond } from "./lib/triggers.js";
-export { collectSearchResultUrls, verifySharedUrl, parseResearchJson, recoverGroundedUrl, groundUrlsInText } from "./lib/researchShare.js";
 export {
   safeEmbedTitle,
   bangReport,
